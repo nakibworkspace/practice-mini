@@ -68,6 +68,24 @@ class History:
     ctx: Optional["Context"] = None
     inputs: Sequence["Variable"] = ()
 
+
+class Context:
+    """
+    Storage for values needed during the backward pass.
+    """
+    def __init__(self, need_grad: bool = True):
+        self._saved_values: Tuple[float, ...] = ()
+        self.need_grad = need_grad
+
+    def save_for_backward(self, *values: float) -> None:
+        """Store values needed for computing gradients."""
+        self._saved_values = values
+
+    @property
+    def saved_values(self) -> Tuple[float, ...]:
+        return self._saved_values
+
+
 def backpropagate(final_var: Variable, deriv: float = 1.0) -> None:
     """
     Run reverse-mode autodiff starting from final_var.
